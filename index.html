@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA Quest | Desafio de Atendimento</title>
+<style>
+:root{--p:#17105c;--p2:#4c2a9d;--acc:#c52c72;--bg:#f5f4fb;--text:#20204a;--muted:#6f7089;--good:#15966d;--bad:#d94a63;--gold:#f2b63d;--line:#e7e4f1;--soft:#eee9ff;--grad:linear-gradient(135deg,#4c2a9d,#c52c72)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:linear-gradient(135deg,#f7f6fc,#ece7fa);background-attachment:fixed;color:var(--text);font-size:15px;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #9b80df;outline-offset:2px}
+.i{flex:none;vertical-align:-4px}
+.top{background:linear-gradient(90deg,#170a58,#3a187d,#b62d70);color:#fff;padding:10px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5;box-shadow:0 6px 20px rgba(23,16,92,.25)}
+.brand{font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px;letter-spacing:.3px}
+.brand .logo{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;transform:rotate(-6deg)}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:20px;padding:9px 16px;font-weight:700;display:flex;gap:8px;align-items:center;transition:.2s}
+.nav button:hover{background:rgba(255,255,255,.25)}.nav button.on{background:#fff;color:var(--p)}
+.who{font-size:13px;display:flex;gap:10px;align-items:center}
+.who button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:20px;padding:5px 14px}
+.tag{background:var(--gold);color:#3b2a00;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800}
+.app{max-width:1120px;margin:28px auto;padding:0 18px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#21106c,#5a2aa2 60%,#a42a8a);color:#fff;border-radius:24px;padding:34px;box-shadow:0 18px 40px rgba(35,20,100,.22)}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero:before{width:240px;height:240px;right:-60px;top:-80px}.hero:after{width:140px;height:140px;right:120px;bottom:-70px;background:rgba(242,182,61,.22)}
+.hero h1{margin:0 0 10px;font-size:34px;line-height:1.15;position:relative}.hero p{margin:0;opacity:.92;max-width:660px;font-size:16px;position:relative}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;margin-top:20px;box-shadow:0 10px 28px rgba(31,22,83,.08)}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 20px rgba(31,22,83,.06);position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--grad)}
+.kpi b{display:block;font-size:32px;font-weight:900;color:var(--p);line-height:1.2}.kpi span{font-size:13px;color:var(--muted)}
+h2,h3{margin:0 0 10px;line-height:1.3}h2{font-size:23px}h3{font-size:17px}
+.small{color:var(--muted);font-size:14px}
+.primary{border:0;border-radius:14px;padding:13px 24px;background:var(--grad);color:#fff;font-weight:800;display:inline-flex;gap:8px;align-items:center;box-shadow:0 8px 18px rgba(124,42,150,.3);transition:.2s}
+.primary:hover{transform:translateY(-2px);box-shadow:0 12px 22px rgba(124,42,150,.38)}.primary:disabled{opacity:.5}
+.secondary{border:1px solid #cfc8e2;border-radius:14px;padding:12px 18px;background:#fff;color:var(--p);font-weight:700;display:inline-flex;gap:8px;align-items:center;transition:.2s}
+.secondary:hover{background:var(--soft);transform:translateY(-1px)}
+input,textarea,select{width:100%;border:2px solid #ddd8ee;border-radius:14px;padding:13px 15px;background:#fff;outline:none;transition:.2s}
+input:focus,textarea:focus{border-color:#7350bd;box-shadow:0 0 0 4px rgba(115,80,189,.12)}
+select{width:auto}textarea{min-height:96px;resize:vertical}
+.steps{display:flex;gap:8px;margin-bottom:20px}
+.step{flex:1;padding:9px 10px;border-radius:20px;background:var(--soft);color:#5531a0;font-size:13px;font-weight:800;display:flex;gap:6px;align-items:center;justify-content:center}
+.step.on{background:var(--grad);color:#fff;box-shadow:0 6px 14px rgba(124,42,150,.3)}.step.done{background:#e3f6ee;color:var(--good)}
+.bar{height:12px;background:#e0d9f5;border-radius:20px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,var(--gold),var(--acc),var(--p2));border-radius:20px;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.ctop{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.ico{width:56px;height:56px;border-radius:18px;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 8px 16px rgba(124,42,150,.28);transform:rotate(-4deg)}
+.customer{margin:16px 0 22px;padding:20px;border-radius:18px;background:#faf9ff;border-left:6px solid var(--acc);font-size:18px;line-height:1.55}
+.customer small{display:flex;gap:6px;align-items:center;color:var(--acc);font-weight:800;margin-bottom:6px;font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.action{border:2px solid var(--line);background:#fff;border-radius:18px;padding:18px;text-align:left;display:flex;gap:14px;transition:.2s}
+.action:hover{transform:translateY(-3px);border-color:#9b80df;box-shadow:0 10px 22px rgba(61,35,132,.14)}
+.action strong{display:block}.action .i{color:var(--p2);margin-top:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.chip{padding:6px 12px;border-radius:20px;background:var(--soft);color:#8a84a8;font-size:13px;font-weight:800;display:flex;gap:6px;align-items:center;transition:.25s}
+.chip.ok{background:#e3f6ee;color:var(--good);transform:scale(1.06)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px;font-weight:700;display:flex;gap:10px;align-items:flex-start;animation:pop .35s}
+.fb.good{background:#e9f8f2;color:#087454}.fb.bad{background:#fff0f3;color:#a62f45}
+.answer{margin-top:16px;background:linear-gradient(135deg,#faf9ff,#f3eeff);border-radius:18px;padding:18px;border:1px solid #ded8ee;animation:pop .35s}
+.mission{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:14px;border-bottom:1px dashed var(--line)}.mission:last-child{border-bottom:0}
+.dot{width:12px;height:12px;border-radius:50%;background:#d7d2e8;flex:none}.dot.done{background:var(--good)}.dot.cur{background:var(--gold);box-shadow:0 0 0 4px rgba(242,182,61,.3)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge{padding:7px 12px;border-radius:20px;background:#f0ebff;color:#a9a3c4;font-size:12px;font-weight:800;display:flex;gap:6px;align-items:center}
+.badge.on{background:var(--gold);color:#3b2a00;animation:pop .45s}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:700;font-size:13px}.scroll{overflow-x:auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.mini{height:8px;background:var(--soft);border-radius:8px;min-width:90px;overflow:hidden;margin-bottom:3px}.mini>div{height:100%;background:var(--grad);border-radius:8px}
+.days{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:12px}
+.days div{flex:1;background:var(--grad);border-radius:6px 6px 0 0;min-height:3px}
+details{border:1px solid var(--line);border-radius:16px;padding:15px 18px;margin-top:12px;background:#fff;box-shadow:0 6px 16px rgba(31,22,83,.05)}
+summary{font-weight:800;cursor:pointer}details p,details li{color:#3b3f63;margin:8px 0 0}
+code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:13px}
+.center{text-align:center}
+.big{font-size:64px;font-weight:900;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login{max-width:460px;margin:48px auto}
+.mark{width:76px;height:76px;border-radius:24px;background:var(--grad);color:#fff;display:grid;place-items:center;margin:0 auto 14px;box-shadow:0 12px 24px rgba(124,42,150,.3);animation:wob 3s ease-in-out infinite}
+@keyframes pop{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@media(max-width:800px){.grid,.actions{grid-template-columns:1fr}.hero h1{font-size:26px}.step span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== 1) CONFIGURAÇÃO: cole os dados do seu projeto Supabase (Project Settings > API) ===== */
+const SUPABASE_URL = "https://hbbtafuxoddfxtgzyjbg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GAugHNYPi3PnUAqoccSfwA_qdJ4wEAi";
+
+/* ===== 2) PERGUNTAS: edite, apague ou adicione casos. kw = palavras que uma boa consulta contém ===== */
+const CASES = [
+ {id:1,icon:"plane",title:"Check-in",customer:"Estou tentando fazer o check-in pelo site e aparece um erro. O que devo fazer?",answer:"Verifique se a reserva atende às condições de check-in, considere a orientação de check-in manual quando aplicável e acione o Field Support se o check-in falhar após as tentativas previstas.",kw:["check-in","erro","site","reserva","field support","manual"],reward:120},
+ {id:2,icon:"ticket",title:"Staff Travel",customer:"Preciso emitir uma passagem Staff Travel. O que devo verificar antes de emitir?",answer:"Consulte a ferramenta para confirmar os requisitos de elegibilidade e emissão antes de orientar o cliente. Não dependa de memória para regras de Staff.",kw:["staff","travel","emitir","passagem","verificar","elegibilidade"],reward:100},
+ {id:3,icon:"card",title:"Pagamento",customer:"Quero saber quais formas de pagamento estão habilitadas para o canal Não Voz.",answer:"Regras de pagamento variam por canal. Use a ferramenta para localizar a orientação atualizada do canal antes de responder.",kw:["pagamento","canal","não voz","forma","habilitada","cartão"],reward:100},
+ {id:4,icon:"receipt",title:"Reembolso",customer:"O sistema não permite o reembolso para o país que preciso. Como devo proceder?",answer:"Localize o procedimento correspondente ao bloqueio relatado. Evite improvisar quando a regra operacional precisa ser confirmada.",kw:["reembolso","país","sistema","proceder","bloqueio"],reward:100},
+ {id:5,icon:"compass",title:"Direcionamento",customer:"Não sei qual área pode me ajudar com este problema. Você consegue me orientar?",answer:"Pesquise o direcionamento correto na ferramenta antes de encaminhar o cliente, para evitar transferências desnecessárias.",kw:["direcionamento","área","ajuda","orientar","encaminhar","problema"],reward:120},
+ {id:6,icon:"bag",title:"Bagagem extraviada",customer:"Meu voo chegou, mas minha mala não apareceu na esteira. O que faço agora?",answer:"Oriente o cliente a registrar a ocorrência no balcão do aeroporto e confirme na ferramenta o prazo e os canais de acompanhamento do processo.",kw:["bagagem","mala","extraviada","ocorrência","aeroporto","prazo"],reward:100},
+ {id:7,icon:"edit",title:"Correção de nome",customer:"Digitei meu sobrenome errado na compra da passagem. Consigo corrigir?",answer:"Consulte as regras de correção de nome: há limites do que pode ser alterado e do prazo. Confirme antes de prometer.",kw:["nome","sobrenome","correção","corrigir","passagem","alteração"],reward:100},
+ {id:8,icon:"refresh",title:"Remarcação",customer:"Preciso mudar a data do meu voo para a semana que vem. Tem multa?",answer:"Verifique a regra tarifária da reserva (diferença tarifária e taxas) na ferramenta antes de informar valores ao cliente.",kw:["remarcação","remarcar","data","voo","multa","tarifa"],reward:100},
+ {id:9,icon:"ban",title:"Voo cancelado",customer:"Meu voo foi cancelado e ninguém me avisou. Quais são os meus direitos?",answer:"Consulte o procedimento para voo cancelado: opções de reacomodação, reembolso e assistência material conforme o caso.",kw:["cancelado","voo","reacomodação","reembolso","assistência","direitos"],reward:120},
+ {id:10,icon:"user",title:"Menor desacompanhado",customer:"Minha filha de 13 anos vai viajar sozinha. Quais documentos e serviços são necessários?",answer:"Confirme na ferramenta a política de menores desacompanhados e a documentação exigida para a rota antes de orientar.",kw:["menor","desacompanhado","documento","autorização","viajar","idade"],reward:120},
+ {id:11,icon:"globe",title:"Documentação internacional",customer:"Vou viajar para o exterior. Preciso de visto ou basta o passaporte?",answer:"Exigências mudam por país e nacionalidade. Consulte a fonte oficial na ferramenta e reforce que a responsabilidade final é do passageiro.",kw:["visto","passaporte","exterior","documentação","país","internacional"],reward:100},
+ {id:12,icon:"paw",title:"Animal de estimação",customer:"Posso levar meu cachorro na cabine? Ele pesa 9 kg.",answer:"Consulte a política de animais: limite de peso com caixa, número de animais por voo e rotas permitidas.",kw:["pet","cachorro","cabine","animal","peso","caixa"],reward:100}
+];
+const DOMAIN = "outsourcing-account.com"; // e-mails deste domínio entram direto, sem confirmação
+const PER_ROUND = 8; // perguntas sorteadas por partida
+
+/* ===== Ícones (SVG) ===== */
+const I={
+plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2l-1.4 1.4L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3z"/>',
+ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
+card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 8h8M8 12h8"/>',
+compass:'<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/>',
+bag:'<rect x="6" y="7" width="12" height="14" rx="2"/><path d="M9 7V4h6v3M9 21v1M15 21v1"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+refresh:'<path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5M3 12a9 9 0 0 0 15 6.7l3-2.7M21 21v-5h-5"/>',
+ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+paw:'<circle cx="6" cy="10" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 11c-3 0-6 4-6 7 0 2 2 2.5 3 2s2-.5 3-.5 2 .5 3 .5 3-.5 3-2.5c0-3-3-6.5-6-6.5z"/>',
+bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v2M15 13v2"/><circle cx="12" cy="3" r="1"/>',
+mem:'<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 5zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 5z"/>',
+check:'<path d="m5 12 5 5L20 7"/>',
+alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5"/>',
+trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',
+chart:'<path d="M3 3v18h18"/><path d="M8 16v-6M13 16V6M18 16v-4"/>',
+book:'<path d="M4 4h6a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h7z"/>',
+play:'<path d="m6 4 14 8-14 8z"/>',
+hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+dl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+plus:'<path d="M12 5v14M5 12h14"/>'};
+const ic=(n,s=18)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||""}</svg>`;
+
+/* ===== App ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const configured=!SUPABASE_URL.includes("COLE_AQUI");
+const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let S={user:null,admin:false,view:"play",msg:"",msgOk:false},G=null,tick=null;
+
+async function init(){
+  if(!configured)return render();
+  const {data}=await sb.auth.getSession();
+  await setUser(data.session?.user);
+  sb.auth.onAuthStateChange((_e,s)=>{if((s?.user?.id||null)!==(S.user?.id||null))setUser(s?.user)});
+}
+async function setUser(u){
+  S.user=u||null;S.admin=false;S.pwFor=null;S.msg="";
+  if(u){const {data}=await sb.rpc("is_admin");S.admin=data===true;}
+  S.view="play";G=null;render();
+}
+function render(){
+  const r=$("#root");
+  if(!configured){r.innerHTML=`<main class="app"><div class="card"><h2>Conecte o Supabase para continuar</h2><p class="small">No início do script deste arquivo, preencha <code>SUPABASE_URL</code> e <code>SUPABASE_KEY</code>. Depois execute o arquivo <code>supabase_setup.sql</code> no SQL Editor do Supabase.</p></div></main>`;return;}
+  if(!S.user){r.innerHTML=loginHTML();return;}
+  const tabs=[["play","play","Jogar"],["me","hist","Meus resultados"]];
+  if(S.admin)tabs.push(["dash","chart","Painel"],["guide","book","Passo a passo"]);
+  r.innerHTML=`<header class="top"><div class="brand"><span class="logo">${ic("bot",22)}</span> IA Quest</div>
+  <nav class="nav" aria-label="Principal">${tabs.map(([k,i,l])=>`<button class="${S.view===k?"on":""}" onclick="go('${k}')">${ic(i,17)}${l}</button>`).join("")}</nav>
+  <div class="who">${esc(S.user.email)}${S.admin?` <span class="tag">Administrador</span>`:""}<button onclick="sb.auth.signOut()">Sair</button></div></header><main class="app" id="main"></main>`;
+  ({play:playView,me:meView,dash:dashView,guide:guideView})[S.view]();
+}
+function go(v){S.view=v;render();}
+
+/* ---------- Login ---------- */
+function loginHTML(){
+  const adm=S.pwFor;
+  const msg=S.msg?`<div class="fb ${S.msgOk?"good":"bad"}" style="text-align:left">${ic(S.msgOk?"check":"alert")}<span>${esc(S.msg)}</span></div>`:"";
+  const body=adm?`<p class="small">Acesso de administrador para <b>${esc(adm)}</b>. Digite a senha cadastrada no Supabase.</p>
+<input id="pw" type="password" placeholder="Senha" autocomplete="current-password" aria-label="Senha" style="margin:12px 0" onkeydown="if(event.key==='Enter')adminLogin()">
+<button class="primary" id="lb" onclick="adminLogin()" style="width:100%;justify-content:center">Entrar como administrador</button>
+<p style="margin:12px 0 0"><button class="secondary" onclick="S.pwFor=null;S.msg='';render()">Trocar e-mail</button></p>`
+  :`<p class="small">Informe seu e-mail corporativo. E-mails @${DOMAIN} entram direto, sem confirmação e sem senha.</p>
+<input id="em" type="email" placeholder="nome@empresa.com" autocomplete="email" aria-label="E-mail" style="margin:12px 0" onkeydown="if(event.key==='Enter')sendLink()">
+<button class="primary" id="lb" onclick="sendLink()" style="width:100%;justify-content:center">${ic("mail")} Entrar</button>`;
+  return `<main class="app login"><div class="card center" style="margin-top:0"><div class="mark">${ic("bot",32)}</div><h2>Entrar no IA Quest</h2>${body}${msg}</div></main>`;
+}
+async function adminLogin(){
+  const password=$("#pw").value;
+  if(!password){S.msg="Digite a senha.";S.msgOk=false;return render();}
+  $("#lb").disabled=true;$("#lb").textContent="Entrando...";
+  const {error}=await sb.auth.signInWithPassword({email:S.pwFor,password});
+  if(error){S.msg="E-mail ou senha incorretos. Se esqueceu a senha, redefina no Supabase (Passo a passo, etapa 6).";S.msgOk=false;render();}
+}
+async function pw(email){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("iaquest:"+email));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function mailLink(email,why){
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split("#")[0]}});
+  S.msgOk=!error;S.msg=error?"Não foi possível enviar o link: "+error.message:(why||"")+"Link enviado para "+email+". Abra o e-mail e clique no link. Se não encontrar, verifique o spam.";
+  render();
+}
+async function sendLink(){
+  const email=$("#em").value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(email)){S.msg="Digite um e-mail válido, como nome@empresa.com.";S.msgOk=false;return render();}
+  $("#lb").disabled=true;$("#lb").textContent="Entrando...";
+  const {data:isAdm}=await sb.rpc("is_admin_email",{e:email});
+  if(isAdm){S.pwFor=email;S.msg="";return render();}
+  if(!email.endsWith("@"+DOMAIN))return mailLink(email);
+  const password=await pw(email);
+  let r=await sb.auth.signInWithPassword({email,password});
+  if(r.error){
+    const s=await sb.auth.signUp({email,password});
+    if(s.error||!s.data.session)return mailLink(email,"Não foi possível entrar direto com este e-mail. ");
+  }
+}
+
+/* ---------- Jogo ---------- */
+function newGame(){
+  G={order:[...CASES].sort(()=>Math.random()-.5).slice(0,PER_ROUND),i:0,score:0,good:0,streak:0,t0:Date.now(),detail:[],stage:"intro",ia:null,saved:null};
+  clearInterval(tick);
+}
+function stepsHTML(n){const L=["Decidir","Perguntar","Resultado"];return `<div class="steps">${L.map((l,k)=>`<div class="step ${k+1<n?"done":k+1===n?"on":""}">${k+1<n?ic("check",15):k+1}<span>${l}</span></div>`).join("")}</div>`;}
+function playView(){
+  if(!G)newGame();
+  const m=$("#main");
+  if(G.stage==="intro"){m.innerHTML=`<section class="hero"><h1>Você consegue resolver usando a IA?</h1><p>O objetivo é treinar dois hábitos: saber <b>quando consultar</b> a ferramenta e saber <b>como perguntar</b>. Não é preciso decorar procedimentos.</p></section>
+  <div class="card"><h3>Como funciona</h3><p class="small">Cada partida tem ${G.order.length} casos e leva cerca de 5 minutos. Em cada caso:</p>
+  <div class="actions" style="margin:12px 0 18px">
+   <div class="action">${ic("user",22)}<div><strong>1. Leia o cliente</strong><span class="small">Entenda a situação apresentada.</span></div></div>
+   <div class="action">${ic("bot",22)}<div><strong>2. Decida</strong><span class="small">Consultar a IA ou responder de memória.</span></div></div>
+   <div class="action">${ic("edit",22)}<div><strong>3. Escreva a consulta</strong><span class="small">Informe problema, assunto e contexto.</span></div></div>
+   <div class="action">${ic("chart",22)}<div><strong>4. Veja o resultado</strong><span class="small">Receba pontos e a orientação.</span></div></div></div>
+  <p class="small">Seu resultado é salvo e a administração acompanha o uso do aplicativo.</p>
+  <button class="primary" onclick="G.stage='case';G.t0=Date.now();startTick();render()">${ic("play",16)} Começar partida</button></div>`;return;}
+  if(G.stage==="end"){endView();return;}
+  const c=G.order[G.i],st=G.stage==="case"?1:G.stage==="query"?2:3;
+  m.innerHTML=`<div class="row between" style="margin-bottom:8px"><span class="row" style="gap:18px"><span><b>${G.score}</b> <span class="small">pontos</span></span><span><b>${G.streak}</b> <span class="small">sequência</span></span><span class="small">${ic("hist",15)} <span id="tm">${fmt(Math.floor((Date.now()-G.t0)/1000))}</span></span></span><span class="small">Caso ${G.i+1} de ${G.order.length}</span></div>
+  <div class="bar"><div style="width:${Math.round(G.i/G.order.length*100)}%"></div></div>
+  <div class="grid" style="margin-top:18px"><section class="card" style="margin-top:0">${stepsHTML(st)}
+  <div class="ctop"><div class="ico">${ic(c.icon,24)}</div><h2 style="margin:0">${esc(c.title)}</h2></div>
+  <div class="customer"><small>${ic("user",15)} Cliente diz</small>${esc(c.customer)}</div>
+  ${G.stage==="case"?`<h3>Qual é a sua primeira atitude?</h3><div class="actions">
+   <button class="action" onclick="decide(true)">${ic("bot",22)}<span><strong>Consultar a IA</strong><span class="small">Buscar a orientação atualizada.</span></span></button>
+   <button class="action" onclick="decide(false)">${ic("mem",22)}<span><strong>Responder de memória</strong><span class="small">Sem consultar nenhuma fonte.</span></span></button></div>`:queryHTML(c)}
+  </section>
+  <aside><div class="card" style="margin-top:0"><h3>Missões</h3>${G.order.map((x,i)=>`<div class="mission"><div class="dot ${i<G.i?"done":i===G.i?"cur":""}"></div>${esc(x.title)}</div>`).join("")}</div>
+  <div class="card"><h3>Conquistas</h3><div class="badges">${[["bot","Consultou a IA",G.detail.some(d=>d.ia)],["check","Boa consulta",G.good>0],["trophy","Sequência de 3",G.streak>=3]].map(([i,l,o])=>`<span class="badge ${o?"on":""}">${ic(i,15)}${l}</span>`).join("")}</div><p class="small" style="margin-top:12px">Decidir consultar a IA vale pontos. Uma consulta com problema, assunto e contexto vale mais.</p></div></aside></div>`;
+}
+function startTick(){clearInterval(tick);tick=setInterval(()=>{const e=$("#tm");if(e)e.textContent=fmt(Math.floor((Date.now()-G.t0)/1000))},1000);}
+function decide(ia){
+  G.ia=ia;G.stage="query";
+  if(ia){G.score+=20;G.streak++;G.fb={t:"good",m:"Boa decisão. Com uma regra específica e alguma dúvida, consultar evita orientações incorretas. Agora escreva a consulta."};}
+  else{G.streak=0;G.fb={t:"bad",m:"No atendimento real, quando você não tem certeza da regra, consulte a IA. Você ainda pode consultar agora."};}
+  render();
+}
+function queryHTML(c){
+  const f=`<div class="fb ${G.fb.t}" ${G.stage==="query"?'style="margin-top:0"':""}>${ic(G.fb.t==="good"?"check":"info",20)}<span>${esc(G.fb.m)}</span></div>`;
+  if(G.stage==="result")return `<div class="answer"><h3>${ic("bot")} Resultado da consulta</h3>${esc(c.answer)}</div>${f}
+  <p style="margin-top:16px"><button class="primary" onclick="nextCase()">${G.i+1>=G.order.length?"Ver resultado final":"Próximo caso"}</button></p>`;
+  return `${f}<h3 style="margin-top:18px">Escreva sua consulta para a IA</h3>
+  <p class="small">Inclua o <b>problema</b> do cliente, o <b>assunto</b> (por exemplo, reembolso) e o <b>contexto</b> (canal, país, tipo de reserva).</p>
+  <textarea id="q" aria-label="Consulta" placeholder="Escreva aqui a sua consulta para a IA" oninput="chk()"></textarea>
+  <div class="chips"><span class="chip" id="c1">${ic("check",14)} Detalhe</span><span class="chip" id="c2">${ic("check",14)} Assunto</span><span class="chip" id="c3">${ic("check",14)} Contexto</span></div>
+  <div class="row"><button class="primary" onclick="ask()">Consultar a IA</button></div>
+  <div class="fb bad" id="qe" style="display:none"></div>`;
+}
+function hits(q,c){const n=norm(q);return c.kw.filter(k=>n.includes(norm(k))).length;}
+function chk(){const q=$("#q").value,h=hits(q,G.order[G.i]);
+  $("#c1").classList.toggle("ok",q.trim().length>=20);$("#c2").classList.toggle("ok",h>=1);$("#c3").classList.toggle("ok",h>=2);}
+function ask(){
+  const q=$("#q").value.trim(),c=G.order[G.i];
+  if(!q){const e=$("#qe");e.style.display="flex";e.innerHTML=ic("alert",20)+"<span>Escreva uma consulta antes de enviar.</span>";return;}
+  const h=hits(q,c),pts=h>=2?90:h===1?65:40,ok=h>=2;
+  G.score+=pts+c.reward;G.streak++;if(ok)G.good++;
+  G.detail.push({c:c.id,ia:G.ia,g:ok});
+  G.fb=ok?{t:"good",m:`Consulta eficiente: +${pts+c.reward} pontos. Você deu contexto suficiente.`}:{t:"bad",m:`Você encontrou o caminho (+${pts+c.reward} pontos), mas faltou contexto. Descreva problema, assunto e canal ou processo.`};
+  G.stage="result";render();
+}
+function nextCase(){G.i++;G.ia=null;if(G.i>=G.order.length){G.stage="end";clearInterval(tick);G.secs=Math.round((Date.now()-G.t0)/1000);save();}else G.stage="case";render();}
+async function save(){
+  const {error}=await sb.from("attempts").insert({score:G.score,good:G.good,total:G.order.length,seconds:G.secs,detail:G.detail});
+  G.saved=error?"error":"ok";if(S.view==="play")render();
+}
+function endView(){
+  const r=G.good/G.order.length,rank=r>=.8?"Consulta de alto nível":r>=.5?"Boa consulta":"Em evolução";
+  $("#main").innerHTML=`<div class="card center" style="margin-top:0"><div class="mark">${ic("trophy",32)}</div><h2>Desafio concluído</h2><div class="big">${G.score}</div><p class="small">pontos | ${rank}</p>
+  <p>${G.good} de ${G.order.length} consultas eficientes em ${fmt(G.secs)}</p>
+  <div class="fb ${G.saved==="error"?"bad":"good"}" style="display:inline-flex">${ic(G.saved==="error"?"alert":"check",18)}<span>${G.saved==="ok"?"Resultado salvo.":G.saved==="error"?"Não foi possível salvar o resultado. Verifique sua conexão.":"Salvando resultado..."}</span></div>
+  <p class="small" style="max-width:560px;margin:14px auto">O objetivo não é consultar a IA por qualquer motivo, e sim reconhecer quando ela acelera a busca pela informação correta.</p>
+  <button class="primary" onclick="newGame();render()">Jogar novamente</button></div>`;
+}
+
+/* ---------- Meus resultados ---------- */
+async function meView(){
+  $("#main").innerHTML=`<div class="card" style="margin-top:0"><h2>Meus resultados</h2><p class="small">Carregando...</p></div>`;
+  const {data,error}=await sb.from("attempts").select("*").eq("user_id",S.user.id).order("created_at",{ascending:false}).limit(30);
+  if(error)return $("#main").innerHTML=`<div class="card" style="margin-top:0"><div class="fb bad">${ic("alert")}<span>Erro ao carregar: ${esc(error.message)}</span></div></div>`;
+  const best=data.reduce((m,a)=>Math.max(m,a.score),0);
+  $("#main").innerHTML=`<h2>Meus resultados</h2>${data.length?`<div class="kpis"><div class="kpi"><b>${data.length}</b><span>partidas</span></div><div class="kpi"><b>${best}</b><span>melhor pontuação</span></div></div>
+  <div class="card"><div class="scroll"><table><tr><th>Data</th><th>Pontos</th><th>Consultas eficientes</th><th>Tempo</th></tr>${data.map(a=>`<tr><td>${new Date(a.created_at).toLocaleString("pt-BR")}</td><td>${a.score}</td><td>${a.good}/${a.total}</td><td>${fmt(a.seconds)}</td></tr>`).join("")}</table></div></div>`:`<div class="card"><p class="small">Você ainda não jogou. Abra a aba Jogar para começar sua primeira partida.</p></div>`}`;
+}
+
+/* ---------- Painel do administrador ---------- */
+let DASH={days:30,rows:[]};
+async function dashView(){
+  const m=$("#main");m.innerHTML=`<div class="card" style="margin-top:0"><p class="small">Carregando painel...</p></div>`;
+  const [a,ad]=await Promise.all([sb.from("attempts").select("*").order("created_at",{ascending:false}).limit(5000),sb.from("admins").select("email").order("email")]);
+  if(a.error)return m.innerHTML=`<div class="card" style="margin-top:0"><div class="fb bad">${ic("alert")}<span>Erro: ${esc(a.error.message)}. Confirme se o arquivo supabase_setup.sql foi executado.</span></div></div>`;
+  const since=Date.now()-DASH.days*864e5,rows=a.data.filter(x=>new Date(x.created_at)>=since);
+  const users=[...new Set(rows.map(x=>x.email))],avg=f=>rows.length?Math.round(rows.reduce((s,x)=>s+f(x),0)/rows.length):0;
+  const tot=rows.reduce((s,x)=>s+x.total,0),pctGood=tot?Math.round(rows.reduce((s,x)=>s+x.good,0)/tot*100):0;
+  const per={};rows.forEach(r=>(r.detail||[]).forEach(d=>{const p=per[d.c]||(per[d.c]={n:0,ia:0,g:0});p.n++;if(d.ia)p.ia++;if(d.g)p.g++;}));
+  const best={};rows.forEach(r=>{if(!best[r.email]||r.score>best[r.email].score)best[r.email]=r;});
+  const rank=Object.values(best).sort((x,y)=>y.score-x.score).slice(0,10);
+  const n=Math.min(DASH.days,30),byDay={};rows.forEach(r=>{const k=r.created_at.slice(0,10);byDay[k]=(byDay[k]||0)+1;});
+  const ds=[...Array(n)].map((_,i)=>{const d=new Date(Date.now()-(n-1-i)*864e5).toISOString().slice(0,10);return [d,byDay[d]||0];}),mx=Math.max(1,...ds.map(x=>x[1]));
+  m.innerHTML=`<div class="row between"><h2 style="margin:0">Painel de uso</h2>
+  <div class="row"><select aria-label="Período" onchange="DASH.days=+this.value;dashView()">${[7,30,90,365].map(d=>`<option value="${d}" ${d===DASH.days?"selected":""}>Últimos ${d} dias</option>`).join("")}</select><button class="secondary" onclick="csv()">${ic("dl",16)} Baixar CSV</button></div></div>
+  <div class="kpis"><div class="kpi"><b>${users.length}</b><span>agentes ativos</span></div><div class="kpi"><b>${rows.length}</b><span>partidas jogadas</span></div><div class="kpi"><b>${avg(x=>x.score)}</b><span>pontuação média</span></div><div class="kpi"><b>${pctGood}%</b><span>consultas eficientes</span></div><div class="kpi"><b>${fmt(avg(x=>x.seconds))}</b><span>tempo médio</span></div></div>
+  <div class="card"><h3>Partidas por dia${DASH.days>30?" (últimos 30 dias)":""}</h3><div class="days" role="img" aria-label="Partidas por dia">${ds.map(([d,c])=>`<div title="${d.split("-").reverse().join("/")}: ${c}" style="height:${Math.round(c/mx*100)}%"></div>`).join("")}</div></div>
+  <div class="grid"><div class="card" style="margin-top:18px"><h3>Desempenho por caso</h3><p class="small">Casos com baixa taxa de consulta eficiente indicam necessidade de reforço de treinamento.</p>
+  <div class="scroll"><table><tr><th>Caso</th><th>Vezes</th><th>Escolheu a IA</th><th>Consulta eficiente</th></tr>${CASES.filter(c=>per[c.id]).map(c=>{const p=per[c.id],i=Math.round(p.ia/p.n*100),g=Math.round(p.g/p.n*100);return `<tr><td>${esc(c.title)}</td><td>${p.n}</td><td><div class="mini"><div style="width:${i}%"></div></div>${i}%</td><td><div class="mini"><div style="width:${g}%"></div></div>${g}%</td></tr>`}).join("")||`<tr><td colspan="4" class="small">Sem dados no período.</td></tr>`}</table></div></div>
+  <div class="card" style="margin-top:18px"><h3>Top 10 (melhor partida)</h3>${rank.map((r,i)=>`<div class="mission"><b style="width:26px">${i+1}</b><span style="flex:1;word-break:break-all">${esc(r.email)}</span><b>${r.score}</b></div>`).join("")||`<p class="small">Ninguém jogou no período.</p>`}</div></div>
+  <div class="card"><h3>Últimas partidas</h3><div class="scroll"><table><tr><th>Quando</th><th>Agente</th><th>Pontos</th><th>Eficientes</th><th>Tempo</th></tr>${rows.slice(0,15).map(r=>`<tr><td>${new Date(r.created_at).toLocaleString("pt-BR")}</td><td>${esc(r.email)}</td><td>${r.score}</td><td>${r.good}/${r.total}</td><td>${fmt(r.seconds)}</td></tr>`).join("")||`<tr><td colspan="5" class="small">Sem partidas no período.</td></tr>`}</table></div></div>
+  <div class="card"><h3>Administradores</h3><p class="small">Administradores entram com e-mail e senha cadastrados no Supabase. Para adicionar ou remover, siga o Passo a passo (etapa 6).</p>
+  ${ad.data.map(x=>`<div class="mission"><span style="flex:1">${esc(x.email)}</span>${x.email===S.user.email.toLowerCase()?'<span class="small">você</span>':""}</div>`).join("")}</div>`;
+  DASH.rows=rows;
+}
+function csv(){const L=[["data","email","pontos","eficientes","total","segundos"],...DASH.rows.map(r=>[r.created_at,r.email,r.score,r.good,r.total,r.seconds])];
+  const b=new Blob(["\ufeff"+L.map(l=>l.join(";")).join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ia-quest.csv";a.click();}
+
+/* ---------- Passo a passo (administrador) ---------- */
+function guideView(){
+  const g=[
+   ["1. Criar o projeto no Supabase","<p>Em <code>supabase.com</code>, crie uma conta e um novo projeto. O plano gratuito atende. Aguarde o projeto ficar pronto.</p>"],
+   ["2. Criar as tabelas e permissões","<p>No menu <b>SQL Editor</b>, cole o conteúdo de <code>supabase_setup.sql</code> e clique em <b>Run</b>. Isso cria as tabelas, as permissões e as funções de administrador.</p>"],
+   ["3. Conectar o aplicativo","<p>Em <b>Project Settings > API</b>, copie a <b>Project URL</b> e a chave <b>anon public</b>. Cole nas constantes <code>SUPABASE_URL</code> e <code>SUPABASE_KEY</code>, no início do script deste arquivo.</p>"],
+   ["4. Liberar o login por e-mail","<p>Em <b>Authentication > Providers</b>, mantenha <b>Email</b> ativo e <b>desative a opção Confirm email</b>. É isso que permite o acesso direto dos e-mails @outsourcing-account.com. Em <b>URL Configuration</b>, informe o endereço onde o arquivo ficará publicado em <b>Site URL</b> e em <b>Redirect URLs</b>. Sem isso, o link enviado por e-mail (usado por e-mails de outros domínios) não retorna ao aplicativo.</p>"],
+   ["5. Publicar e divulgar","<p>Hospede o arquivo em um endereço da empresa (por exemplo, o portal interno) e envie o link aos agentes. Eles informam o e-mail e clicam no link recebido.</p>"],
+   ["6. Criar um administrador (com senha)","<p>Administradores entram com e-mail e senha guardados no Supabase, sem confirmação por e-mail.</p><ol><li>Vá em <b>Authentication > Users > Add user > Create new user</b>, informe o e-mail e a senha e marque <b>Auto Confirm User</b>.</li><li>No <b>SQL Editor</b>, rode: <code>select make_admin('email@empresa.com');</code></li><li>Se o e-mail já existia (por exemplo, já entrou como agente), defina a senha antes com: <code>update auth.users set encrypted_password = extensions.crypt('NOVA_SENHA', extensions.gen_salt('bf')) where email = 'email@empresa.com';</code> e depois rode o <code>make_admin</code>.</li><li>Para trocar a senha depois, use o mesmo <code>update</code>. Para remover o acesso: <code>select remove_admin('email@empresa.com');</code></li></ol><p>Quem já estava logado precisa sair e entrar de novo para o Painel aparecer.</p>"],
+   ["7. Acompanhar o uso","<p>No <b>Painel</b>, acompanhe agentes ativos, partidas, pontuação média, taxa de consultas eficientes e partidas por dia. A tabela por caso mostra onde o time mais precisa de reforço. Use o filtro de período e <b>Baixar CSV</b> para relatórios.</p>"],
+   ["8. Editar ou criar perguntas","<p>No script, localize <code>CASES</code>. Cada caso tem <code>customer</code> (fala do cliente), <code>answer</code> (orientação exibida), <code>kw</code> (palavras esperadas em uma boa consulta) e <code>reward</code> (pontos). Ajuste <code>PER_ROUND</code> para definir quantas perguntas cada partida sorteia. As respostas atuais são exemplos: substitua pelos procedimentos oficiais.</p>"],
+   ["Problemas comuns","<ul><li><b>O link do e-mail não funciona:</b> revise Site URL e Redirect URLs (etapa 4).</li><li><b>O Painel não aparece:</b> o administrador não foi criado pela etapa 6 (usuário com senha e <code>make_admin</code>), ou o login foi feito com outro e-mail.</li><li><b>O resultado não é salvo:</b> execute o SQL da etapa 2 por completo.</li></ul>"]];
+  $("#main").innerHTML=`<section class="hero"><h1>Passo a passo do administrador</h1><p>Siga a ordem na primeira configuração. Depois, o uso diário se resume a abrir o Painel.</p></section>
+  <div class="card"><h3>Visão do agente</h3><p class="small">O agente informa o e-mail, recebe o link, joga ${PER_ROUND} casos sorteados e consulta o próprio histórico em Meus resultados.</p></div>${g.map((x,i)=>`<details ${i===0?"open":""}><summary>${x[0]}</summary>${x[1]}</details>`).join("")}`;
+}
+init();
+</script>
+</body>
+</html>
